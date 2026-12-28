@@ -2,6 +2,7 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Lumen</title><meta name="description" content="A dynamic island for Hyprland. One pill at the top of the screen that grows into whatever you open.">
 <meta property="og:title" content="Lumen"><meta property="og:description" content="A dynamic island for Hyprland."><meta property="og:image" content="https://infernalkingjr.github.io/lumen-site/assets/preview.jpg"><meta property="og:url" content="https://infernalkingjr.github.io/lumen-site/"><meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect y='9' width='32' height='14' rx='7' fill='%237aa2f7'/%3E%3C/svg%3E">
 <meta name="theme-color" content="#04060f">
 <style>
 @font-face{font-family:Inter;src:url(assets/inter.woff2) format("woff2");font-weight:100 900;font-display:block}
@@ -12,7 +13,7 @@ canvas{position:fixed;inset:0;width:100vw;height:100vh;height:100lvh;display:blo
 #track{position:relative;pointer-events:none}
 .say{position:fixed;inset:0;pointer-events:none;visibility:hidden;display:flex;flex-direction:column;padding:clamp(24px,6vw,110px);justify-content:center}
 .say h2{font-weight:750;letter-spacing:-.045em;line-height:.94;font-size:clamp(40px,7.4vw,136px);text-wrap:balance}
-.say p{font-size:clamp(16px,1.45vw,25px);line-height:1.4;margin-top:1.1em;max-width:25em;opacity:.82;letter-spacing:-.01em;text-wrap:balance;text-shadow:0 0 18px rgb(4 6 15/.75)}
+.say.sm.c p{margin-left:auto;margin-right:auto}.say p{font-size:clamp(16px,1.45vw,25px);line-height:1.4;margin-top:1.1em;max-width:25em;opacity:.82;letter-spacing:-.01em;text-wrap:balance;text-shadow:0 0 6px rgb(4 6 15/.8),0 0 20px rgb(4 6 15/.9)}
 .say.l{align-items:flex-start}.say.r{align-items:flex-end}.say.r>div{width:min(42vw,680px)}.say.l>div{width:min(42vw,680px)}
 .say.c{align-items:center;text-align:center}.say.b{justify-content:flex-end;padding-bottom:7vh}.say.t{justify-content:flex-start;padding-top:12vh}
 .say.sm h2{font-size:clamp(30px,4.4vw,84px)}
@@ -23,36 +24,49 @@ kbd{font:inherit;color:var(--acc)}
 #isle a{display:block;width:9px;height:9px;border-radius:9px;background:#454a63;transition:width .45s cubic-bezier(.3,1.5,.5,1),background .3s;position:relative}
 #isle a::after{content:"";position:absolute;inset:-13px -3px}#isle a.on{width:26px;background:var(--acc)}#isle a:focus-visible,.go:focus-visible{outline:2px solid var(--acc);outline-offset:4px}
 #name{display:block;overflow:hidden;white-space:nowrap;width:0;transition:width .5s cubic-bezier(.3,1.3,.5,1)}
-#end{position:fixed;inset:auto 0 0;display:flex;flex-direction:column;align-items:center;gap:20px;padding-bottom:7vh;visibility:hidden}
+#end{position:fixed;inset:auto 0 0;display:flex;flex-direction:column;align-items:center;gap:20px;padding-bottom:max(4vh,20px);visibility:hidden}
 .go{display:inline-flex;align-items:center;height:60px;padding:0 34px;border-radius:30px;background:var(--acc);color:#0b0d16;font-weight:700;font-size:19px;letter-spacing:-.01em;text-decoration:none;transition:scale .35s cubic-bezier(.3,1.8,.5,1)}.go:hover{scale:1.06}
-#end small{font-size:16px;font-weight:600;padding:7px 16px;border-radius:16px;background:rgb(12 13 20/.72)}
+.get{position:relative;display:flex;align-items:center;gap:14px;padding:12px 12px 12px 20px;border-radius:20px;background:#0c0d14;color:#c0caf5;text-align:left}.get pre{flex:1;min-width:0;white-space:pre-wrap;overflow-wrap:anywhere;font:500 13px/1.6 ui-monospace,"JetBrains Mono",Menlo,monospace}
+.copy{flex:none;font:650 15px Inter,sans-serif;color:#0b0d16;background:var(--acc);border:0;border-radius:14px;height:44px;min-width:86px;padding:0 16px;cursor:pointer}.copy:focus-visible,#skip:focus-visible{outline:2px solid #fff;outline-offset:3px}
+.card{width:min(940px,calc(100vw - 32px));padding:14px;border-radius:32px;background:rgb(12 13 20/.72)}.card p{font-size:15px;line-height:1.45;padding:12px 10px 2px;color:#fff;opacity:.9;text-wrap:pretty}
+#skip{position:fixed;z-index:6;top:14px;right:18px;padding:10px 16px;border-radius:18px;background:rgb(12 13 20/.72);color:#c0caf5;font-size:14px;font-weight:600;text-decoration:none;transition:opacity .4s,visibility .4s}#skip:hover{color:#fff}#skip.gone{opacity:0;visibility:hidden}
 #hint{position:fixed;bottom:3.2vh;left:0;right:0;text-align:center;font-size:15px;opacity:.7;pointer-events:none}
 #plain{display:none}
 .flat canvas,.flat #isle,.flat .say,.flat #end,.flat #hint,.flat #track{display:none}
-.flat #plain{display:block;max-width:1000px;margin:auto;padding:12vh 24px}.flat #plain h1{font-size:clamp(60px,12vw,150px);letter-spacing:-.05em;line-height:1}.flat #plain h2{font-size:38px;letter-spacing:-.03em;margin:90px 0 10px}.flat #plain p{font-size:19px;line-height:1.5;opacity:.85;margin-bottom:22px}.flat #plain img{width:100%;border-radius:18px;display:block}
-@media(max-width:760px){.say.l,.say.r{align-items:center;text-align:center;justify-content:flex-end;padding-bottom:9vh}.say.l>div,.say.r>div{width:100%}#name{display:none}}
+.flat #plain{display:block;max-width:1000px;margin:auto;padding:12vh 24px}.flat #plain h1{font-size:clamp(60px,12vw,150px);letter-spacing:-.05em;line-height:1}.flat #plain h2{font-size:38px;letter-spacing:-.03em;margin:90px 0 10px}.flat #plain p{font-size:19px;line-height:1.5;opacity:.85;margin-bottom:22px}.flat #skip{position:absolute;top:14px;right:16px;bottom:auto;left:auto;translate:none;opacity:1;visibility:visible}.flat #plain video{width:100%;border-radius:18px;display:block}.flat .get{margin:20px 0}.flat #plain img{width:100%;border-radius:18px;display:block}
+@media(max-width:760px){.say.l,.say.r{align-items:center;text-align:center;justify-content:flex-end;padding-bottom:9vh}.say.l>div,.say.r>div{width:100%}#name{display:none}#skip{top:auto;bottom:calc(3vh + 26px);left:50%;right:auto;translate:-50% 0;white-space:nowrap}.moved #skip{opacity:0;visibility:hidden}.say.first{padding-bottom:17vh}.get{flex-direction:column;align-items:stretch;padding:14px}.get pre{font-size:12px}.card p{font-size:14px}.go{height:52px;font-size:17px}}
 </style></head><body>
+<a id="skip" href="#get-it">Skip to install</a>
 <canvas aria-hidden="true"></canvas>
 <div id="isle"><nav aria-label="Parts of this page"></nav><span id="name"></span><span id="clock"></span></div>
 <main><div id="track"></div>
-<section class="say c b sm" data-a="0" data-b="0.75" data-in="0"><div><p style="opacity:1;font-weight:600;font-size:clamp(18px,1.7vw,30px)">A dynamic island for Hyprland</p></div></section>
-<section class="say c b sm" data-a="2.55" data-b="3.35"><div><h2>One pill. Your whole desktop.</h2></div></section>
-<section class="say c b sm" data-a="3.6" data-b="5.35"><div><h2 id="theme">Tokyo Night</h2></div></section>
+<section class="say c b sm first" data-a="0" data-b="0.75" data-in="0"><div><p style="opacity:1;font-weight:600;font-size:clamp(18px,1.7vw,30px)">A dynamic island for Hyprland</p></div></section>
+<section class="say c b sm" data-a="2.55" data-b="3.3"><div><h2>One pill. Your whole desktop.</h2></div></section>
+<section class="say c b sm" data-hold="0" data-a="0.08" data-b="0.95"><div><h2>It grows into what you open.</h2><p>This is a recording of it.</p></div></section>
+<section class="say c b sm" data-a="3.6" data-b="5.3"><div><h2 id="theme">Tokyo Night</h2></div></section>
+<section class="say c b sm" data-hold="1" data-a="0.12" data-b="0.42"><div><h2>Lumen Files.</h2><p>Folders show what's in them, and open like doors.</p></div></section>
+<section class="say c b sm" data-hold="1" data-a="0.74" data-b="0.99"><div><h2>All of it on one map.</h2><p>Every folder at once. Fly in to look closer.</p></div></section>
 <section class="say r sm" data-a="6.57" data-b="7.23"><div><h2>Just type.</h2><p>Apps, sums, emoji and everything you copied, in one box.</p></div></section>
 <section class="say l sm" data-a="7.32" data-b="7.98"><div><h2>Focus 25.</h2><p>Type it and the timer starts. Notifications wait until it's done.</p></div></section>
 <section class="say r sm" data-a="8.07" data-b="8.73"><div><h2>Messages drop in.</h2><p>They come out of the island and go back into it.</p></div></section>
 <section class="say l sm" data-a="8.82" data-b="9.48"><div><h2>Make a theme.</h2><p>Pick the colours, watch the desktop follow, send it to a friend.</p></div></section>
-<section class="say r sm" data-a="9.57" data-b="10.23"><div><h2>Change anything.</h2><p>Text size, animations, the island itself. It's all in Settings.</p></div></section>
+<section class="say r sm" data-a="9.57" data-b="10.23"><div><h2>Change anything.</h2><p>Text size, animations, the island itself. Your screens, keyboard and mouse too.</p></div></section>
 <section class="say c" data-a="11.05" data-b="12.15"><div><h2>Every colour<br>you want.</h2></div></section>
 <section class="say c b sm" data-a="13.25" data-b="14.05"><div><h2>Light by day.</h2></div></section>
 <section class="say c b sm" data-a="14.5" data-b="15.25"><div><h2>Dark by night.</h2></div></section>
-<section id="end"><a class="go" href="https://github.com/Infernalkingjr/lumen">Get Lumen on GitHub</a><small>Free, for Arch and Omarchy</small></section>
+<section class="say c b sm" data-a="15.4" data-b="16.3"><div><h2>And the rest.</h2><p>Scenes keep your whole desktop and bring it back. Alt+Tab with live pictures, drawing on screenshots, Pigeon for mail and hum for music.</p></div></section>
+<section id="end"><div class="card"><div class="get"><pre><code>curl -fLO https://github.com/Infernalkingjr/lumen/releases/latest/download/install-lumen.sh
+bash install-lumen.sh</code></pre><button class="copy" type="button" aria-live="polite">Copy</button></div><p><b>For Arch Linux and Omarchy 4. Also on a Mac with Asahi.</b> It tells you what it will do and asks before it starts. On plain Arch it also updates your system and changes your login screen.</p></div><a class="go" href="https://github.com/Infernalkingjr/lumen">See it on GitHub</a></section>
 </main>
 <div id="hint">Scroll</div>
-<div id="plain"><h1>Lumen</h1><p>A dynamic island for Hyprland. One pill at the top of the screen that grows into whatever you open.</p><img src="assets/theme-tokyo-night.webp" alt="The Lumen desktop">
+<div id="plain"><h1>Lumen</h1><p>A dynamic island for Hyprland. One pill at the top of the screen that grows into whatever you open.</p><video controls muted loop playsinline preload="none" poster="assets/theme-tokyo-night.webp" src="assets/island.mp4" aria-label="A recording of the island opening its menus"></video>
 <h2>Just type.</h2><p>Apps, sums, emoji and everything you copied, in one box.</p><img src="assets/launcher.webp" alt="The launcher" loading="lazy">
 <h2>Focus 25.</h2><p>Type it and the timer starts. Notifications wait until it's done.</p><img src="assets/focus.webp" alt="The focus timer" loading="lazy">
 <h2>Make a theme.</h2><p>Pick the colours, watch the desktop follow, send it to a friend.</p><img src="assets/maker.webp" alt="The theme maker" loading="lazy">
+<h2>Lumen Files.</h2><p>Folders show what's in them, and open like doors. Or see all of them at once, on one map.</p><img src="assets/files-home.webp" alt="Folders in Lumen Files" loading="lazy" style="margin-bottom:16px"><img src="assets/files-map.webp" alt="The same folders on one map" loading="lazy">
 <h2>Light by day. Dark by night.</h2><p>And a lock screen with a big clock.</p><img src="assets/lock.webp" alt="The lock screen" loading="lazy">
-<p style="margin-top:60px"><a class="go" href="https://github.com/Infernalkingjr/lumen">Get Lumen on GitHub</a></p></div>
+<h2>And the rest.</h2><p>Scenes keep your whole desktop and bring it back. Alt+Tab with live pictures, drawing on screenshots, Pigeon for mail and hum for music.</p>
+<h2 id="install">Install</h2><p>For Arch Linux and Omarchy 4. Also on a Mac with Asahi. It tells you what it will do and asks before it starts. On plain Arch it also updates your system and changes your login screen.</p><div class="get"><pre><code>curl -fLO https://github.com/Infernalkingjr/lumen/releases/latest/download/install-lumen.sh
+bash install-lumen.sh</code></pre><button class="copy" type="button" aria-live="polite">Copy</button></div>
+<p style="margin-top:40px"><a class="go" href="https://github.com/Infernalkingjr/lumen">See it on GitHub</a></p></div>
 <script src="app.js"></script></body></html>

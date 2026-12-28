@@ -1,8 +1,8 @@
 // 9216 cubes and all the shapes they take: a wall, a storm, a tunnel, a clock, and nothing.
-precision highp float;
+precision highp float; precision highp sampler2DArray;
 in vec2 aCell; in vec4 aRand; in vec4 aClock;
-uniform vec2 uGrid; uniform float uTime, uQ, uStorm, uTunnel, uClock, uHole, uMirror, uDrift, uAmp; uniform vec3 uHolePos, uMouseRay; uniform mat4 uVP; uniform vec3 uCam;
-out vec2 vTex; out vec3 vN; out vec3 vP; flat out float vFace; flat out float vQ; flat out vec2 vCell; flat out float vSolid; out vec2 vLoc; flat out float vR;
+uniform vec2 uGrid; uniform sampler2DArray tThemes; uniform float uRise, uFiles, uTime, uQ, uStorm, uTunnel, uClock, uHole, uMirror, uDrift, uAmp; uniform vec3 uHolePos, uMouseRay; uniform mat4 uVP; uniform vec3 uCam;
+out vec2 vTex; out vec3 vN; out vec3 vP; flat out float vFace; flat out float vQ; flat out vec2 vCell; flat out float vSolid; out vec2 vLoc; flat out float vR; flat out float vRise;
 const vec2 WALL=vec2(6.4,3.6); const float T0=-46., T1=-120.;
 mat3 rx(float a){ float c=cos(a),s=sin(a); return mat3(1,0,0, 0,c,s, 0,-s,c); }
 mat3 ry(float a){ float c=cos(a),s=sin(a); return mat3(c,0,-s, 0,1,0, s,0,c); }
@@ -16,11 +16,13 @@ void main(){
   float s=ease(uStorm*1.7-(r0*.45+aRand.x*.25)), tn=ease(uTunnel*1.8-u.x*.5-aRand.y*.3), ck=ease(uClock*1.8-aRand.z*.6-(1.-u.x)*.2), ho=ease(uHole*1.7-aRand.w*.55-abs(aClock.x)*.02);
 
   // the wall. Themes roll over it in waves
-  float along=mix(u.x*.75+u.y*.25,u.x,tn), q=uQ-along*.72*step(.0001,uQ); q=clamp(floor(q)+ease(fract(q)*2.6),0.,5.); float turn=sin(3.14159*fract(q));
+  float along=mix(u.x*.75+u.y*.25,u.x,tn), q=uQ-along*.72*step(.0001,uQ); q=clamp(floor(q)+ease(fract(q)*2.6),0.,5.)+floor(uFiles)+ease(fract(uFiles)*1.7-along*.7); float turn=sin(3.14159*fract(q));
   vec3 p=vec3(c*WALL,0.)+vec3(0.,2.3,-cell.x*.5+turn*.30); 
   float md=length(p.xy-uMouseRay.xy); p.z+=uMouseRay.z*exp(-md*md*5.)*.35*(1.-s);
   p.z+=uAmp*sin(r0*22.-uTime*4.)*.05;
   mat3 B=rx(q*1.5707963); vec3 size=vec3(cell.x,cell.y,cell.x)*mix(1.,.9,turn); float solid=0.;
+  // in Lumen Files, folders stand out of the wall
+  float rise=0.; if(uRise>.001&&q>5.5){ float side=floor(q+.5); rise=textureLod(tThemes,vec3(u.x,1.-u.y,side),1.).a*uRise*(1.-turn)*(1.-s); p.z+=rise*.5; if(mod(side,2.)<.5) size.z+=rise; else size.y+=rise; } vRise=rise;
 
   // the storm: a slow whirl around the way through
   float a=aRand.x*6.2832+uTime*(.10+.16*aRand.y)+uDrift, R=4.7+pow(aRand.y,1.6)*9., z=mix(5.,-47.,aRand.z);

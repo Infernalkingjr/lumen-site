@@ -1,9 +1,9 @@
 precision highp float; precision highp sampler2DArray;
-in vec2 vTex; in vec3 vN; in vec3 vP; flat in float vFace; flat in float vQ; flat in vec2 vCell; flat in float vSolid; in vec2 vLoc; flat in float vR; out vec4 o;
+in vec2 vTex; in vec3 vN; in vec3 vP; flat in float vFace; flat in float vQ; flat in vec2 vCell; flat in float vSolid; in vec2 vLoc; flat in float vR; flat in float vRise; out vec4 o;
 uniform sampler2DArray tThemes; uniform float uMirror, uStorm, uTunnel, uDay, uHole, uFade; uniform vec3 uCam, uAcc, uAcc2, uInk; uniform vec2 uGrid;
 void main(){
   if(uMirror>.5&&vP.y>0.||uMirror<.5&&vP.y<0.&&uTunnel<.02) discard;
-  float f=vFace>3.5?0.:vFace, th=clamp(f+4.*floor((vQ-f)/4.+.5),0.,5.);
+  float f=vFace>3.5?0.:vFace, th=clamp(f+4.*floor((vQ-f)/4.+.5),0.,8.); if(vRise>.004) th=floor(vQ+.5);
   vec3 t=texture(tThemes,vec3(vTex.x,1.-vTex.y,th)).rgb;
   // the corners of the screen are round while it's still a screen
   if(uStorm<.001){ vec2 b=abs((vTex-.5)*vec2(6.4,3.6))-vec2(3.2,1.8)+.11; if(length(max(b,0.))>.11) discard; }

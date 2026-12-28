@@ -4,7 +4,7 @@ in vec2 vUv; out vec4 o;
 uniform vec3 uCam, uRight, uUp, uFwd; uniform vec2 uTan; uniform float uTime;
 uniform float uAurora, uReveal, uShock, uShockA, uCore, uPill, uFace, uWord, uWordY, uDay, uDim, uDusk;
 uniform vec3 uPos, uHalf, uSun, uAcc, uAcc2, uMouse; uniform float uRound; uniform float uTheme;
-uniform sampler2D tWord, tNoise, tAurora; uniform sampler2DArray tThemes;
+uniform sampler2D tWord, tNoise, tAurora, tVideo; uniform float uVid; uniform sampler2DArray tThemes;
 const vec2 WORD = vec2(11.5, 3.2);
 
 float n2(vec2 p){ return texture(tNoise, p/128.).r; }
@@ -46,7 +46,7 @@ float glow(vec3 ro, vec3 rd){
   float b=rd.x, d=dot(rd,a), e=a.x, den=max(1.-b*b,1e-4); float s=clamp((e-b*d)/den,-L,L), t=max(b*s-d,0.);
   s=clamp(e+rd.x*t,-L,L); return length(a+rd*t-vec3(s,0,0));
 }
-vec3 screen(vec2 p){ vec2 q=p/(uHalf.xy*2.)+.5; float a=floor(uTheme); return textureLod(tThemes,vec3(q.x,1.-q.y,a),0.).rgb; }
+vec3 screen(vec2 p){ vec2 q=p/(uHalf.xy*2.)+.5; float a=floor(uTheme); vec3 c=textureLod(tThemes,vec3(q.x,1.-q.y,a),0.).rgb; return uVid>.001?mix(c,textureLod(tVideo,q,0.).rgb,uVid):c; }
 vec3 dots(vec2 p){   // the workspaces, like on the real island
   float d=1e3; for(int i=0;i<5;i++){ float x=-.52+float(i)*.15+(i>1?.09:0.); float l=i==1?.055:0.; if(i==1)x+=.045; vec2 q=vec2(max(abs(p.x-x)-l,0.),p.y); d=min(d,length(q)-.031); }
   return vec3(smoothstep(.008,-.008,d));
